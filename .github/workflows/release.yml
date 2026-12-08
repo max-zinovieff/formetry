@@ -62,7 +62,7 @@ jobs:
           docker tag formetry-ci:tested "$tag"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io >/dev/null' EXIT
-          docker push "$tag" | tee push.log
+          docker push --platform linux/amd64 "$tag" | tee push.log
           digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}).*/\1/p' push.log | tail -1)
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           printf 'Image to deploy\n\n`%s@%s`\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"

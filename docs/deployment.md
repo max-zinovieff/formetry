@@ -16,7 +16,8 @@ The test script uses a disposable Compose project, isolated PostgreSQL schemas, 
 1. Open **Settings → Actions → General** on the repository and confirm GitHub Actions and the official checkout/artifact actions are allowed. The workflow grants `packages: write` only to its publish job. Leave the repository-wide token default read-only. Add no production secrets.
 2. Open **Actions → Test and publish image**. A push to `main` triggers the workflow. Use **Run workflow** on `main` to rebuild manually. Pull requests run tests and skip publication.
 3. After the first successful image push, open the repository's **Packages** link, select **formetry**, then open **Package settings**. For anonymous pulls on Ubuntu, make this specific image package **Public**. The first push may create a private package even though the source repository is public. To keep the image private, give the Ubuntu deploy account a read-only package credential via `docker login ghcr.io`.
-4. Copy the full `ghcr.io/max-zinovieff/formetry@sha256:…` reference from the successful run’s **Summary**. The publish job pushes the exact image archive verified by the test job. The commit tag is for lookup. Use the digest for deployment.
+4. If GHCR denies the manifest push and a **formetry** package already exists, open **Package settings → Manage Actions access**, grant this repository **Write**, and rerun the failed job while its tested image artifact is still available.
+5. Copy the full `ghcr.io/max-zinovieff/formetry@sha256:…` reference from the successful run’s **Summary**. The publish job pushes the exact image archive verified by the test job. The commit tag is for lookup. Use the digest for deployment.
 
 ## Deploy on main_ubuntu
 
