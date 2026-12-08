@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap reading">
+  <article aria-labelledby="article-title">
+    <header class="article-header">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('public.library') }}">Library</a>
+        {% if topic_item %}<span aria-hidden="true">/</span><a href="{{ url_for('public.topic', slug=topic_item.slug) }}">{{ topic_item.title }}</a>{% endif %}
+      </nav>
+      <h1 id="article-title">{{ data.title }}</h1>
+      <p class="article-intro">{{ data.excerpt }}</p>
+      <p class="sample-label">
+      {% if preview %}Private editorial preview{% endif %}
+      {% if author %} · By {% if preview %}{{ author.name }}{% else %}<a href="{{ url_for('public.person', slug=author.slug) }}">{{ author.name }}</a>{% endif %}{% endif %}
+      {% if reviewer %} · Reviewed by {% if preview %}{{ reviewer.name }}{% else %}<a href="{{ url_for('public.person', slug=reviewer.slug) }}">{{ reviewer.name }}</a>{% endif %}{% endif %}
+      {% if not preview and item.published_at %} · <time datetime="{{ item.published_at.date() }}">{{ item.published_at.strftime('%d %b %Y') }}</time>{% endif %}
+      {% if not preview and item.modified_at and item.modified_at.date() > item.published_at.date() %} · Updated <time datetime="{{ item.modified_at.date() }}">{{ item.modified_at.strftime('%d %b %Y') }}</time>{% endif %}
+      {% if reviewer and data.review_date %} · Reviewed <time datetime="{{ data.review_date }}">{{ data.review_date }}</time>{% endif %}
+      </p>
+    </header>
+    {% if media %}<figure class="featured-figure"><img src="{{ url_for('public.media', name=media.name) }}" width="{{ media.width }}" height="{{ media.height }}" alt="{{ data.image_alt }}" fetchpriority="high">{% if data.image_caption %}<figcaption>{{ data.image_caption }}</figcaption>{% endif %}</figure>{% endif %}
+    <div class="reading-layout">
+      <nav class="reading-nav" aria-label="On this page">
+        <p>On this page</p><ul>
+          {% if data.quick_answer %}<li><a href="#quick-answer">Quick answer</a></li>{% endif %}
+          {% if data.takeaways %}<li><a href="#takeaways">Key takeaways</a></li>{% endif %}
+          {% for level, anchor, label in toc %}<li class="level-{{ level }}"><a href="#{{ anchor }}">{{ label }}</a></li>{% endfor %}
+          {% if data.evidence_limitations %}<li><a href="#limitations">Evidence limitations</a></li>{% endif %}
+          {% if references %}<li><a href="#references">References</a></li>{% endif %}
+        </ul>
+      </nav>
+      <div class="reading-copy">
+        {% if data.quick_answer %}<section class="answer" id="quick-answer"><h2>Quick answer</h2><p>{{ data.quick_answer }}</p></section>{% endif %}
+        {% if data.takeaways %}<section id="takeaways"><h2>Key takeaways</h2><ul>{% for point in data.takeaways %}<li>{{ point }}</li>{% endfor %}</ul></section>{% endif %}
+        {{ body }}
+        {% if data.practical_recommendations %}<section><h2>Practical recommendations</h2><p>{{ data.practical_recommendations }}</p></section>{% endif %}
+        {% if data.evidence_limitations %}<section id="limitations"><h2>Evidence limitations</h2><p>{{ data.evidence_limitations }}</p></section>{% endif %}
+        {% if references %}
+        <section id="references"><h2>References</h2><ol>
+          {% for ref in references %}
+            {% set link = ref.data.url or ('https://doi.org/' ~ ref.doi if ref.doi else 'https://pubmed.ncbi.nlm.nih.gov/' ~ ref.pmid ~ '/') %}
+            <li id="ref-{{ loop.index }}"><a href="{{ link }}">{{ ref.title }}</a>. {{ ref.data.authors }}. <cite>{{ ref.data.journal }}</cite> ({{ ref.data.year }}).</li>
+          {% endfor %}
+        </ol></section>
+        {% endif %}
+        {% if data.expert_sources %}<section><h2>Expert source material</h2><ul>{% for source in data.expert_sources %}<li><a href="{{ source }}">{{ source }}</a></li>{% endfor %}</ul></section>{% endif %}
+        {% if data.ai_disclosure or data.commercial_disclosure %}<section><h2>Disclosures</h2>{% if data.ai_disclosure %}<p>{{ data.ai_disclosure }}</p>{% endif %}{% if data.commercial_disclosure %}<p>{{ data.commercial_disclosure }}</p>{% endif %}</section>{% endif %}
+        {% if author and author.bio %}<section><h2>About {{ author.name }}</h2><p>{{ author.bio }}</p></section>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% if related %}<section class="related"><h2>Keep reading</h2><ul>{% for article in related %}<li><a href="{{ article_url(article) }}"><strong>{{ article.public.title }}</strong></a></li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% endblock %}

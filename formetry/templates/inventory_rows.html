@@ -1,0 +1,15 @@
+{% if pagination.items %}
+<div class="table-scroll"><table class="inventory-table"><thead><tr><th scope="col">Title</th><th scope="col">Editorial status</th><th scope="col">Public</th><th scope="col">Last edited</th></tr></thead><tbody>
+{% for item in pagination.items %}<tr>
+  <td><a href="{{ url_for('admin.edit', article_id=item.id) }}">{{ item.title }}</a><small>{{ item.slug }}</small></td>
+  <td>{{ item.status|replace('-', ' ')|capitalize }}</td>
+  <td>{% if item.public and item.status != 'archived' %}<a href="{{ article_url(item) }}">View article</a>{% else %}Private{% endif %}</td>
+  <td>{{ item.updated_at.strftime('%d %b %Y') }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Article inventory pages">
+  {% for number in pagination.iter_pages() %}{% if number %}<a href="{{ url_for('admin.inventory', page=number, q=query, status=status, sort=sort) }}" {% if number == pagination.page %}aria-current="page"{% endif %}>{{ number }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}
+</nav>
+{% endif %}
+{% else %}<p class="notice">No articles match these filters.</p>{% endif %}

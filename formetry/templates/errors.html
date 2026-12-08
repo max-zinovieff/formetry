@@ -1,0 +1,1 @@
+{% if errors %}<div class="notice error" role="alert"><ul>{% for field, message in errors.items() %}<li><strong>{{ field|replace('_', ' ')|capitalize }}</strong> · {{ message }}</li>{% endfor %}</ul></div>{% endif %}

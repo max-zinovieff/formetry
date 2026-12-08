@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "cards.html" import cards %}
+{% from "identity.html" import logo %}
+{% block main %}
+<section class="hero wrap" aria-labelledby="headline">
+  <div class="hero-copy">
+    <h1 id="headline">Measure.<br>Transform.<br>Thrive.</h1>
+    <p class="intro">Explore how your body adapts to training, nutrition, and recovery through clear, evidence-led guides.</p>
+    <a class="button" href="{{ url_for('public.library') }}">Explore the library</a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="instrument-crosshair"></div>
+    <div class="instrument-frame">{{ logo(136) }}</div>
+  </div>
+</section>
+{% if topics %}
+<section class="topics wrap" id="topics" aria-labelledby="topics-title">
+  <h2 id="topics-title" class="eyebrow">Explore by topic</h2>
+  <div class="topic-list">{% for topic in topics %}<a href="{{ url_for('public.topic', slug=topic.slug) }}">{{ topic.title }}</a>{% endfor %}</div>
+</section>
+{% endif %}
+{% if items %}
+<section class="library wrap" aria-labelledby="library-title">
+  <div class="section-head"><div><h2 id="library-title">Latest guides</h2></div></div>
+  {{ cards(items, article_url) }}
+</section>
+{% endif %}
+<section class="method wrap" id="{{ 'method' if topics else 'topics' }}" aria-labelledby="method-title">
+  <p class="eyebrow">Our approach</p>
+  <div><h2 id="method-title">Follow the evidence</h2><p>Start with the question. Look at what the research measured, who took part, and how much uncertainty remains.</p>
+  <a class="text-link" href="{{ url_for('public.policy', slug='methodology') }}">Read our methodology</a></div>
+</section>
+{% endblock %}

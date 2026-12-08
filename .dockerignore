@@ -1,0 +1,12 @@
+*
+!requirements.txt
+!Dockerfile
+!formetry/
+!formetry/**
+!migrations/
+!migrations/**
+!tests/
+!tests/**
+!examples/
+!examples/**
+!pyproject.toml

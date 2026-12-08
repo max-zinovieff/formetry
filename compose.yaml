@@ -1,0 +1,61 @@
+name: formetry
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: formetry
+      POSTGRES_USER: formetry
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U formetry -d formetry"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: formetry-local:app
+    build: .
+    environment: &app-env
+      DATABASE_URL: postgresql+psycopg://formetry:${DB_PASSWORD:?Set DB_PASSWORD in .env}@db/formetry
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      SITE_INDEXABLE: ${SITE_INDEXABLE:-0}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost,127.0.0.1}
+      PROXY_HTTPS: ${PROXY_HTTPS:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      OAI_SEARCH: ${OAI_SEARCH:-1}
+      AI_TRAINING: ${AI_TRAINING:-0}
+      PUBLISHER: ${PUBLISHER:-Formetry}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      SEARCH_VERIFICATION: ${SEARCH_VERIFICATION:-}
+      ANALYTICS_SCRIPT_URL: ${ANALYTICS_SCRIPT_URL:-}
+      ANALYTICS_EVENT_ORIGIN: ${ANALYTICS_EVENT_ORIGIN:-}
+      ANALYTICS_DOMAIN: ${ANALYTICS_DOMAIN:-}
+      MEDIA_ROOT: /data/media
+    command: ["flask", "--app", "formetry", "db", "upgrade"]
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    image: formetry-local:app
+    build: .
+    restart: unless-stopped
+    init: true
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${FORMETRY_PORT:-8080}:8000"
+    volumes:
+      - media:/data/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/healthz', headers={'Host': __import__('os').environ['TRUSTED_HOSTS'].split(',')[0]}), timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  database:
+  media:

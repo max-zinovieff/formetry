@@ -1,0 +1,58 @@
+{% from "identity.html" import logo, icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta_title or title or 'The science of changing shape' }} · Formetry</title>
+  {% set summary = description or 'Explore how the body adapts to training, nutrition, and recovery.' %}
+  <meta name="description" content="{{ summary }}">
+  {% if noindex or not site_indexable %}<meta name="robots" content="noindex">{% endif %}
+  {% if verification %}<meta name="google-site-verification" content="{{ verification }}">{% endif %}
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:type" content="{{ 'article' if item and data else 'website' }}">
+  <meta property="og:title" content="{{ title or 'Formetry' }}">
+  <meta property="og:description" content="{{ summary }}">
+  {% if social %}<meta property="og:image" content="{{ absolute(url_for('public.media', name=social)) }}">
+  <meta name="twitter:card" content="summary_large_image">{% endif %}
+  {% endif %}
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="alternate" type="application/rss+xml" href="{{ url_for('public.feed') }}" title="Formetry">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% if structured %}<script type="application/ld+json">{{ structured|tojson }}</script>{% endif %}
+  {% if analytics_script and analytics_consent %}<script defer src="{{ analytics_script }}"{% if analytics_domain %} data-domain="{{ analytics_domain }}"{% endif %}></script>{% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="bar">
+  <nav class="wrap navigation" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('public.home') }}">{{ logo(26) }}Formetry</a>
+    <div class="nav-links">
+      <a href="{{ url_for('public.library') }}">Library</a>
+      <a href="{{ url_for('public.home') }}#topics">Topics</a>
+      <a href="{{ url_for('public.policy', slug='methodology') }}">Our approach</a>
+    </div>
+    <div class="nav-tools">
+      <a class="search-link" href="{{ url_for('public.search') }}">{{ icon('search') }}<span>Search</span></a>
+      <label class="appearance" hidden>
+        <span class="sr-only">Appearance</span>
+        <select id="theme-select"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select>
+      </label>
+    </div>
+  </nav>
+</header>
+<main id="main-content">{% block main %}{% endblock %}</main>
+<footer class="wrap footer">
+  <a class="brand" href="{{ url_for('public.home') }}">{{ logo(22) }}Formetry</a>
+  <nav class="footer-links" aria-label="Publisher information">
+    {% for slug, policy in policies.items() %}<a href="{{ url_for('public.policy', slug=slug) }}">{{ policy[0] }}</a>{% endfor %}
+    <a href="{{ url_for('public.feed') }}">RSS</a>
+  </nav>
+</footer>
+</body>
+</html>

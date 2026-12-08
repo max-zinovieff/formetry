@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block head %}
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"historyCacheSize":0}'>
+<script defer src="{{ url_for('static', filename='htmx.min.js') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="wrap admin">
+  {% if current_user.is_authenticated %}
+  <nav class="admin-links" aria-label="Editorial navigation">
+    <a href="{{ url_for('admin.inventory') }}">Articles</a><a href="{{ url_for('admin.import_articles') }}">Import</a>
+    {% for kind in ['people', 'topics', 'references', 'media'] %}<a href="{{ url_for('admin.manage', kind=kind) }}">{{ kind|title }}</a>{% endfor %}
+    <a href="{{ url_for('admin.metrics') }}">Search performance</a>
+    <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small-button">Sign out</button></form>
+  </nav>
+  {% endif %}
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% include "errors.html" %}
+  {% block workspace %}{% endblock %}
+</section>
+{% endblock %}

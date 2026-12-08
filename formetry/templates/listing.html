@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "cards.html" import cards %}
+{% from "identity.html" import icon %}
+{% block main %}
+<section class="wrap library">
+  {% if parent %}<p class="crumb"><a href="{{ url_for('public.topic', slug=parent.slug) }}">{{ parent.title }}</a></p>{% endif %}
+  <h1 class="page-title">{{ title }}</h1>
+  {% if credentials %}<p>{{ credentials }}</p>{% endif %}
+  {% if introduction or description %}<p class="intro">{{ introduction or description }}</p>{% endif %}
+  {% if request.endpoint in ['public.search', 'public.library'] %}
+  <form class="filter library-search" role="search" action="{{ url_for('public.search') }}">
+    <label class="sr-only" for="query">Search articles</label>{{ icon('search') }}
+    <input id="query" type="search" name="q" value="{{ query or '' }}" placeholder="Search guides" maxlength="160" required>
+    <button class="small-button">Search</button>
+  </form>
+  {% endif %}
+  {% if topics %}<div class="topic-list listing-topics">{% for topic in topics %}<a href="{{ url_for('public.topic', slug=topic.slug) }}">{{ topic.title }}</a>{% endfor %}</div>{% endif %}
+  {% if pillar %}<aside class="answer"><strong>Featured guide</strong><a href="{{ article_url(pillar) }}">{{ pillar.public.title }}</a></aside>{% endif %}
+  {% if pagination and pagination.items %}
+    <div class="listing-cards">{{ cards(pagination.items, article_url) }}</div>
+    {% include "pagination.html" %}
+  {% elif query %}<p class="listing-cards">No published guides match your search.</p>
+  {% elif request.endpoint == 'public.library' %}<p class="listing-cards">The library is preparing its first guides.</p>{% endif %}
+</section>
+{% endblock %}

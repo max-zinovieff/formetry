@@ -1,0 +1,12 @@
+{% extends "admin_base.html" %}
+{% block workspace %}
+<div class="section-head"><h1 class="page-title">Articles</h1><a class="small-button primary" href="{{ url_for('admin.import_articles') }}">New draft</a></div>
+<form class="editor-toolbar" method="get" action="{{ url_for('admin.inventory') }}"
+      hx-get="{{ url_for('admin.inventory') }}" hx-target="#inventory-results" hx-trigger="submit, input changed delay:350ms from:#inventory-query, change from:select" hx-sync="this:replace">
+  <label>Search<input id="inventory-query" type="search" name="q" value="{{ query }}" maxlength="160" placeholder="Title or slug"></label>
+  <label>Status<select name="status"><option value="">All statuses</option>{% for state in states %}<option value="{{ state }}" {{ 'selected' if state == status }}>{{ state|replace('-', ' ')|capitalize }}</option>{% endfor %}</select></label>
+  <label>Sort<select name="sort">{% for value, label in [('updated', 'Recently edited'), ('title', 'Title'), ('status', 'Status')] %}<option value="{{ value }}" {{ 'selected' if value == sort }}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="small-button">Filter</button>
+</form>
+<div id="inventory-results" aria-live="polite">{% include "inventory_rows.html" %}</div>
+{% endblock %}

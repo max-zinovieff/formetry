@@ -1,0 +1,11 @@
+{% macro cards(items, article_url) %}
+<div class="cards">
+  {% for item in items %}
+  <article>
+    <a href="{{ article_url(item) }}">
+      <div class="card-copy"><h3>{{ item.public.title }}</h3><p>{{ item.public.excerpt }}</p></div>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}

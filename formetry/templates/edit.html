@@ -1,0 +1,63 @@
+{% extends "admin_base.html" %}
+{% block workspace %}
+<div class="section-head"><div><p class="eyebrow">{{ item.status|replace('-', ' ') }}</p><h1 class="page-title">{{ item.title }}</h1></div>
+<a id="full-preview" class="small-button" href="{{ url_for('admin.preview_article', article_id=item.id) }}">Full-page preview</a></div>
+{% if item.public %}<p class="notice">Live version · <a href="{{ article_url(item) }}">{{ item.public.title }}</a></p>{% endif %}
+<form id="draft-form" class="form-stack" method="post"
+      hx-post="{{ url_for('admin.edit', article_id=item.id, autosave=1) }}" hx-trigger="formetry:autosave"
+      hx-target="#save-status" hx-swap="outerHTML" hx-sync="this:queue last">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" id="draft-version" name="version" value="{{ item.version }}">
+  <div class="editor-fields"><label>Title<input name="title" value="{{ values.title }}" required maxlength="180"></label>
+  <label>Slug<input name="slug" value="{{ values.slug }}" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label></div>
+  <label>Excerpt<textarea name="excerpt" rows="2" required maxlength="500">{{ values.excerpt }}</textarea></label>
+  <div class="split">
+    <label>Markdown<textarea id="markdown" class="code-field" name="markdown" rows="22" required maxlength="150000"
+      hx-post="{{ url_for('admin.preview_fragment') }}" hx-trigger="input changed delay:450ms"
+      hx-include="#draft-form [name=csrf_token]" hx-target="#markdown-preview" hx-swap="outerHTML" hx-sync="this:replace">{{ values.markdown }}</textarea></label>
+    <section class="preview-panel"><h2>Rendered preview</h2>{% with body=preview %}{% include "rendered.html" %}{% endwith %}</section>
+  </div>
+  <details class="editor-help"><summary>Article settings</summary>
+    <div class="editor-fields">
+      <label>Author<select name="author"><option value="">Select author</option>{% for person in people %}<option value="{{ person.slug }}" {{ 'selected' if person.slug == values.author }}>{{ person.name }}</option>{% endfor %}</select></label>
+      <label>Reviewer<select name="reviewer"><option value="">No reviewer</option>{% for person in people %}<option value="{{ person.slug }}" {{ 'selected' if person.slug == values.reviewer }}>{{ person.name }}</option>{% endfor %}</select></label>
+      <label>Primary topic<select name="primary_topic"><option value="">No primary topic</option>{% for topic in topics %}<option value="{{ topic.slug }}" {{ 'selected' if topic.slug == values.primary_topic }}>{{ topic.title }}</option>{% endfor %}</select></label>
+      <label>SEO title<input name="seo_title" maxlength="180" value="{{ values.seo_title or '' }}"></label>
+    </div>
+    <label>SEO description<textarea name="seo_description" rows="2" maxlength="320">{{ values.seo_description or '' }}</textarea></label>
+    <label>Quick answer<textarea name="quick_answer" rows="3" maxlength="2000">{{ values.quick_answer or '' }}</textarea></label>
+  </details>
+  <details class="editor-help"><summary>Additional metadata and evidence</summary>
+    <label>Structured metadata (JSON)<textarea name="metadata" class="code-field" rows="14" spellcheck="false">{{ values.items()|rejectattr('0', 'in', (['title','slug','excerpt','markdown'] + editor_fields|list))|list|metadata_json }}</textarea></label>
+    <p>Use catalog slugs for authors and topics, numeric IDs for papers and related articles, and media names for images.</p>
+  </details>
+  <section class="search-preview" aria-labelledby="search-preview-title">
+    <h2 id="search-preview-title">Search result preview</h2>
+    <p class="preview-url">{{ absolute(url_for('public.article', slug=item.slug)) }}</p>
+    <p id="seo-preview-title" class="preview-title">{{ values.seo_title or values.title }}</p><p id="seo-preview-description">{{ values.seo_description or values.excerpt }}</p>
+  </section>
+  <div class="editor-actions"><button class="small-button primary">Save draft</button><span id="save-status" role="status">Saved on server</span></div>
+</form>
+{% if warnings %}<p class="notice">Keyword cluster also used by {% for match in warnings %}<a href="{{ url_for('admin.edit', article_id=match.id) }}">{{ match.title }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+<form class="form-stack editorial-checks" method="post" action="{{ url_for('admin.action', article_id=item.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" id="action-version" name="version" value="{{ item.version }}">
+  <fieldset><legend>Editorial checklist</legend>{% for key, text in checks.items() %}<label class="checkbox"><input type="checkbox" name="check" value="{{ key }}" {{ 'checked' if key in item.checklist }}>{{ text }}</label>{% endfor %}</fieldset>
+  <div class="editor-actions">
+    {% if item.status in ['draft', 'in-review', 'ready'] %}<button class="small-button" name="action" value="in-review">Request review</button><button class="small-button" name="action" value="ready">Mark ready</button>{% endif %}
+    {% if item.status == 'ready' %}<button class="small-button primary" name="action" value="publish">Publish</button>{% endif %}
+    {% if item.status == 'archived' %}<button class="small-button" name="action" value="draft">Return to draft</button>{% else %}<button class="small-button" name="action" value="archived">Archive</button>{% endif %}
+    <button class="small-button" name="action" value="duplicate">Duplicate</button>
+  </div>
+</form>
+<section class="editor-help">
+  <h2>Exports and suggested links</h2>
+  <p><a href="{{ url_for('admin.export', article_id=item.id, kind='md') }}">Markdown</a> · <a href="{{ url_for('admin.export', article_id=item.id, kind='json') }}">JSON</a></p>
+  {% if suggestions %}<ul>{% for article in suggestions %}<li><a href="{{ article_url(article) }}">{{ article.public.title }}</a> · ID {{ article.id }}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% if history %}
+<section class="editor-help"><h2>Revision history</h2><ul>
+  {% for revision in history %}<li><form method="post" action="{{ url_for('admin.restore', article_id=item.id, revision_id=revision.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ item.version }}">{{ revision.created_at.strftime('%Y-%m-%d %H:%M UTC') }} · {{ revision.snapshot.title }} <button class="small-button">Restore as draft</button></form></li>{% endfor %}
+</ul></section>
+{% endif %}
+<script defer src="{{ url_for('static', filename='editor.js') }}"></script>
+{% endblock %}

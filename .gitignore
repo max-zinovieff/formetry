@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+instance/
+backups/
+.DS_Store
+
+# Local configuration and credential files
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump

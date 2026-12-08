@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "slug": "development-json-import",
+  "title": "Development JSON import fixture",
+  "excerpt": "A test package for the draft ingestion API.",
+  "quick_answer": "This fixture remains private.",
+  "external_id": "example-json-v1",
+  "ingestion_source": "development",
+  "markdown": "## Example section\n\nUse this fixture to verify draft ingestion."
+}

@@ -1,0 +1,18 @@
+{% extends "admin_base.html" %}
+{% block workspace %}
+<h1 class="page-title">Import drafts</h1>
+<p class="intro">Paste a complete Markdown package with YAML front matter, a JSON object, or a JSON array with up to 20 articles.</p>
+<details class="editor-help"><summary>Package example</summary><pre>---
+schema_version: 1
+title: Your article title
+excerpt: A short description for the library.
+---
+## Your first section
+Paste the article here.</pre></details>
+<form class="form-stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Article package<textarea class="code-field" name="package" rows="19" required spellcheck="false">{{ source }}</textarea></label>
+  <div class="editor-actions"><button class="small-button" name="intent" value="preview">Validate and preview</button><button class="small-button primary" name="intent" value="save">Save as draft</button></div>
+</form>
+{% if preview %}<section class="notice"><h2>Validated preview</h2>{% for title, body in preview %}<article class="reading-copy"><h3>{{ title }}</h3>{{ body }}</article>{% endfor %}</section>{% endif %}
+{% endblock %}

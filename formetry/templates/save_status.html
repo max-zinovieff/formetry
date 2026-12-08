@@ -1,0 +1,5 @@
+<span id="save-status" role="status">{% if errors %}{{ errors.values()|join(' · ') }}{% else %}Saved at {{ item.updated_at.strftime('%H:%M:%S') }} UTC{% endif %}</span>
+{% if not errors %}
+<input type="hidden" id="draft-version" name="version" value="{{ item.version }}" hx-swap-oob="true">
+<input type="hidden" id="action-version" name="version" value="{{ item.version }}" hx-swap-oob="true">
+{% endif %}

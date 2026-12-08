@@ -1,0 +1,45 @@
+{% extends "admin_base.html" %}
+{% block workspace %}
+<h1 class="page-title">{{ title }}</h1>
+<div class="split">
+<form class="form-stack" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if kind == 'media' %}
+    <label>Upload a still image<input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>
+  {% elif kind == 'references' %}
+    {% set data = reference_dict(record) if record else {} %}
+    {% for field in fields %}<label>{{ field|replace('_', ' ')|capitalize }}<input name="{{ field }}" value="{{ data[field] or '' }}" {% if field in ['title', 'authors', 'journal', 'year', 'study_type'] %}required{% endif %}></label>{% endfor %}
+    <label class="checkbox"><input type="checkbox" name="verified" value="yes" {{ 'checked' if record and record.verified }}>I checked this reference against the source</label>
+  {% else %}
+    {% if record %}<p>Slug · {{ record.slug }}</p>{% else %}<label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>{% endif %}
+    {% if kind == 'people' %}
+      <label>Name<input name="name" value="{{ record.name if record else '' }}" required maxlength="160"></label>
+      <label>Bio<textarea name="bio" rows="4">{{ record.bio if record else '' }}</textarea></label>
+      <label>Verified credentials<input name="credentials" value="{{ record.credentials if record else '' }}" maxlength="255"></label>
+    {% else %}
+      <label>Title<input name="title" value="{{ record.title if record else '' }}" required maxlength="160"></label>
+      <label>Description<textarea name="description" rows="3" required maxlength="320">{{ record.description if record else '' }}</textarea></label>
+      <label>Editorial introduction<textarea name="introduction" rows="5">{{ record.introduction if record else '' }}</textarea></label>
+      <label>SEO title<input name="seo_title" value="{{ record.seo_title if record else '' }}" maxlength="180"></label>
+      <label>SEO description<textarea name="seo_description" rows="2" maxlength="320">{{ record.seo_description if record else '' }}</textarea></label>
+      <label>Parent topic slug<input name="parent_slug" value="{{ (record.parent_slug or '') if record else '' }}"></label>
+      <label>Featured pillar article ID<input name="pillar_id" value="{{ (record.pillar_id or '') if record else '' }}"></label>
+      <label class="checkbox"><input type="checkbox" name="published" value="yes" {{ 'checked' if record and record.published }}>Public topic</label>
+      <label class="checkbox"><input type="checkbox" name="indexable" value="yes" {{ 'checked' if not record or record.indexable }}>Include in search indexing</label>
+    {% endif %}
+  {% endif %}
+  <button class="small-button primary">{{ 'Upload image' if kind == 'media' else 'Save changes' }}</button>
+</form>
+<div class="preview-panel catalog-list">
+  <h2>{{ 'Media library' if kind == 'media' else 'Saved records' }}</h2>
+  {% for row in rows %}
+    {% if kind == 'media' %}
+      <figure><img src="{{ url_for('public.media', name=row.name) }}" alt="" loading="lazy" width="{{ row.width }}" height="{{ row.height }}"><figcaption>{{ row.original_name }}<br><code>{{ row.name }}</code></figcaption></figure>
+    {% else %}
+      <p><a href="{{ url_for('admin.manage', kind=kind, edit=row.id if kind == 'references' else row.slug) }}">{{ row.name if kind == 'people' else row.title }}</a>
+      · {{ row.id if kind == 'references' else row.slug }}{% if kind == 'references' and row.verified %} · Verified{% endif %}</p>
+    {% endif %}
+  {% else %}<p>No records yet.</p>{% endfor %}
+</div>
+</div>
+{% endblock %}

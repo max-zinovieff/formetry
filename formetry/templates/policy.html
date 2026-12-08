@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap reading"><h1 class="page-title">{{ title }}</h1><p class="intro">{{ description }}</p>
+{% if slug == 'privacy' and analytics_enabled %}
+<section class="editor-help"><h2>Optional analytics</h2>
+  <p>Your current preference is {{ 'allow' if analytics_consent else 'off' }}. When enabled, the analytics provider receives public page-view information.</p>
+  <form method="post" action="{{ url_for('public.analytics_preferences') }}" class="editor-actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="small-button" name="preference" value="{{ 'decline' if analytics_consent else 'allow' }}">{{ 'Disable analytics' if analytics_consent else 'Allow analytics' }}</button>
+  </form>
+</section>
+{% endif %}
+{% if slug in ['contact', 'corrections', 'privacy'] %}
+<p class="text-link">{{ publisher }}{% if contact_email %} · <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% set params = request.view_args or {} %}
+  {% if request.endpoint == 'public.search' %}{% set params = dict(params, q=query) %}{% endif %}
+  {% for number in pagination.iter_pages() %}
+    {% if number %}
+    <a href="{{ url_for(request.endpoint, page=(number if number > 1 else none), **params) }}"{% if number == pagination.page %} aria-current="page"{% endif %}>{{ number }}</a>
+    {% else %}<span>…</span>{% endif %}
+  {% endfor %}
+</nav>
+{% endif %}

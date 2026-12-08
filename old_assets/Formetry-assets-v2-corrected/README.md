@@ -1,0 +1,1 @@
+Corrected assets: all PNGs use the same source-derived luminance mask, preserving silhouette spacing. SVG uses unsmoothed contour polygons with 0.35 source-pixel simplification. Black canvas replaces the mockup exterior. Maskable icons use extra padding. Xcode build not tested.

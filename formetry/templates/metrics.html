@@ -1,0 +1,19 @@
+{% extends "admin_base.html" %}
+{% block workspace %}
+<h1 class="page-title">Search performance</h1>
+<p class="intro">Import daily clicks and impressions by article ID. Matching dates update existing rows.</p>
+<form class="form-stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Search performance CSV<textarea name="csv" class="code-field" rows="12" required placeholder="article_id,date,clicks,impressions"></textarea></label>
+  <div class="editor-actions"><button class="small-button primary">Import CSV</button><a class="small-button" href="{{ url_for('admin.export_metrics') }}">Export CSV</a></div>
+</form>
+{% for label, rows in reports if rows %}
+<section class="editor-help">
+  <h2>{{ label }}</h2>
+  <div class="table-scroll"><table class="inventory-table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Clicks</th><th scope="col">Impressions</th></tr></thead>
+    <tbody>{% for name, clicks, impressions in rows %}<tr><th scope="row">{{ name }}</th><td>{{ clicks }}</td><td>{{ impressions }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+{% endblock %}
