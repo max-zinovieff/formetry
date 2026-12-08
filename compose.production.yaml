@@ -1,0 +1,7 @@
+services:
+  migrate:
+    image: ${FORMETRY_IMAGE:-formetry-release-required}
+    build: !reset null
+  web:
+    image: ${FORMETRY_IMAGE:-formetry-release-required}
+    build: !reset null
