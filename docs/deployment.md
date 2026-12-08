@@ -71,11 +71,14 @@ Choose a protected backup directory. Pause editorial writes and stop the app for
 
 ```sh
 umask 077
-mkdir -p backups
-docker compose stop web
-docker compose exec -T db pg_dump -U formetry -d formetry -Fc > backups/database.dump
-docker compose run --rm --no-deps -T web tar -C /data/media -cf - . > backups/media.tar
-docker compose up -d --wait web
+export FORMETRY_IMAGE="$(cat backups/deployed-image)"
+release=(docker compose -f compose.yaml -f compose.production.yaml)
+backup_dir=$(mktemp -d "backups/manual-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+"${release[@]}" stop web
+"${release[@]}" exec -T db pg_dump -U formetry -d formetry -Fc > "$backup_dir/database.dump"
+"${release[@]}" run --rm --no-deps -T --entrypoint tar web -C /data/media -cf - . > "$backup_dir/media.tar"
+printf '%s\n' "$FORMETRY_IMAGE" > "$backup_dir/previous-image"
+"${release[@]}" start web
 ```
 
 Back up production configuration and the source version used for each backup in the secret store. Check both command exit codes and verify that both files are nonempty before rotating older copies.
@@ -85,10 +88,12 @@ Back up production configuration and the source version used for each backup in 
 Create a separate Compose project and database volume with a new loopback port and indexing off. Start only its database. Stop any web service before restoration. The commands below assume the target database is empty and the archive was produced by Formetry:
 
 ```sh
-docker compose -p formetry-restore up -d --wait db
-docker compose -p formetry-restore exec -T db pg_restore --exit-on-error --no-owner -U formetry -d formetry < backups/database.dump
-docker compose -p formetry-restore run --rm --no-deps -T web tar -C /data/media -xf - < backups/media.tar
-docker compose -p formetry-restore run --rm --no-deps migrate flask --app formetry db upgrade
+export FORMETRY_IMAGE="$(cat "$backup_dir/previous-image")"
+restore=(docker compose -p formetry-restore --env-file .env.restore -f compose.yaml -f compose.production.yaml)
+"${restore[@]}" up -d --wait db
+"${restore[@]}" exec -T db pg_restore --exit-on-error --no-owner -U formetry -d formetry < "$backup_dir/database.dump"
+"${restore[@]}" run --rm --no-deps -T --entrypoint tar web -C /data/media -xf - < "$backup_dir/media.tar"
+"${restore[@]}" run --rm --no-deps -T migrate
 ```
 
 Use a dedicated restore env file with a free port, local site URL and its own secrets. Check restored article and media counts, fetch an actual image and verify draft privacy before directing live traffic to the restored data. Reset passwords and rotate API keys if restoring after a credential incident.
