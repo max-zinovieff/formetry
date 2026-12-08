@@ -71,4 +71,4 @@ Edit shared values in `design/tokens.json` and regenerate the Flask stylesheet w
 
 ## License
 
-Original Formetry material is proprietary and all rights are reserved. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Formetry’s original software is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Contact the copyright holder for separate commercial licensing. The Formetry name, logos, icons, and original artwork remain all rights reserved. See the [copyright and scope notice](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).

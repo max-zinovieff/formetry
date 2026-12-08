@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Formetry copyright notice covers original Formetry material. The following bundled components are distributed under their own terms.
+The [Formetry license and scope notice](NOTICE) covers original Formetry material. The following bundled components are distributed under their own terms.
 
 | Component | License and notice |
 | --- | --- |
